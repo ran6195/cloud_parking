@@ -146,6 +146,7 @@ Aggiornate il 2026-10-31 con l'analisi del dump legacy (21.800 prenotazioni). �
 16. ✅ **Cancellazioni** (2026-11-05): fino a 24 ore prima della consegna per tutti i metodi di pagamento; rimborso **manuale** come predefinito, **automatico** su PayPal come opzione (`refunds.mode`). Dettagli in `docs/cancellations.md`.
 17. ✅ **Pannello** (2026-11-05): `/motore` con utenti propri; il gestore può annullare anche oltre la finestra del cliente. Non ancora disponibili il cambio di date o servizi e la prenotazione da sportello. Dettagli in `docs/panel.md`.
 18. ✅ **Form del CMS** (2026-11-05): chiama l'API dal server con una chiave `sk_` (Livewire); prezzi e `booking_url` tolti dalle impostazioni del CMS; se il motore non risponde, il form propone la telefonata. **Su Cloud va pubblicato insieme alla fase 12**, altrimenti la landing in produzione resta senza prezzi. Dettagli in `docs/cms_form.md`.
+19. ✅ **Laravel Cloud** (2026-11-05): schema `engine` nello stesso database (connessione diretta, senza pooler); pagamenti `disabled` finché non arrivano le credenziali PayPal; coda `sync`; scheduler ogni ora per non impedire l'ibernazione; ricevute in un bucket privato. Procedura in `docs/deploy_cloud.md`.
 
 ## 8. Cosa serve dal gestore
 

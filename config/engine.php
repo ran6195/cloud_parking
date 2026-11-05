@@ -32,9 +32,11 @@ return [
     // Pagina dell'interfaccia per annullare, linkata nell'email di conferma. {token} = token di cancellazione.
     'cancellation_url' => env('ENGINE_CANCELLATION_URL'),
 
-    // Pagamenti online. "fake" simula PayPal (sviluppo e test) ed è vietato in produzione.
+    // Pagamenti online: "paypal", "fake" (PayPal simulato: sviluppo e test, vietato in produzione)
+    // oppure "disabled" (solo pagamento in parcheggio). In produzione il predefinito è "disabled".
     'payments' => [
-        'driver' => env('ENGINE_PAYMENTS_DRIVER', 'fake'),
+        // Vuoto = "disabled" in produzione, "fake" altrove (vedi EngineServiceProvider::paymentsDriver()).
+        'driver' => env('ENGINE_PAYMENTS_DRIVER'),
         'paypal' => [
             'mode' => env('PAYPAL_MODE', 'sandbox'),
             'client_id' => env('PAYPAL_CLIENT_ID'),

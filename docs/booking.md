@@ -23,7 +23,7 @@ Test: `tests/Engine/Feature/Booking`. Comprende un test di concorrenza con due p
 | `online` (PayPal, fase 7) | `pending_payment`, senza email; `payment_due_by` = adesso + 30 minuti | `paid` dopo il pagamento, `expired` se non pagata in tempo, `cancelled` |
 
 - Fino a `payment_due_by` una prenotazione in attesa **tiene occupato il posto**.
-- `php artisan engine:expire-pending`, pianificato ogni minuto, porta a `expired` quelle non pagate in tempo.
+- `php artisan engine:expire-pending`, pianificato ogni ora, porta a `expired` quelle non pagate in tempo. Il posto si libera comunque già alla scadenza: il comando aggiorna solo lo stato. Un intervallo più breve impedirebbe l'ibernazione su Laravel Cloud.
 - Le transizioni consentite sono in `ReservationStatus::allowedTransitions()`, e `Reservation::transitionTo()` rifiuta le altre.
 
 ## 3. Errori

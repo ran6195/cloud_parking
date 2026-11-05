@@ -260,7 +260,8 @@ it('webhook: un incasso completato conferma la prenotazione', function () {
     Mail::assertQueuedCount(1);
 });
 
-it('non usa il PayPal simulato in produzione', function () {
+it('non usa il PayPal simulato in produzione, nemmeno se configurato', function () {
+    config(['engine.payments.driver' => 'fake']);
     app()->forgetInstance(PaymentGateway::class);
     app()->detectEnvironment(fn () => 'production');
 

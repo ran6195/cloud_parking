@@ -10,7 +10,7 @@ use Illuminate\Console\Command;
 /**
  * Porta a "expired" le prenotazioni online non pagate entro il termine.
  * Il posto è già libero dal termine in poi (vedi docs/availability.md): qui si sistema lo stato.
- * Pianificato ogni minuto dall'EngineServiceProvider.
+ * Pianificato ogni ora dall'EngineServiceProvider.
  */
 class ExpirePendingReservationsCommand extends Command
 {

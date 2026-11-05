@@ -92,6 +92,25 @@ class EngineClient
     }
 
     /**
+     * Anteprima della cancellazione con il token dell'email.
+     *
+     * @return array<string, mixed>
+     */
+    public function cancellationPreview(string $token): array
+    {
+        return $this->get('/cancellations/'.rawurlencode($token));
+    }
+
+    /**
+     * @param  array{reason?: string|null, refund?: array{tax_code: string, notes?: string|null}|null}  $request
+     * @return array<string, mixed>
+     */
+    public function cancel(string $token, array $request): array
+    {
+        return $this->post('/cancellations/'.rawurlencode($token), $request);
+    }
+
+    /**
      * @return array<string, mixed>
      */
     private function get(string $path): array

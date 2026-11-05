@@ -105,7 +105,7 @@ class BookingForm extends Component
             'partenza' => ['required', 'date'],
             'rientro' => ['required', 'date', 'after:partenza'],
             'persone' => ['required', 'in:'.implode(',', array_keys(self::PEOPLE_OPTIONS))],
-            'pagamento' => ['required', 'in:on_site,online'],
+            'pagamento' => ['required', config('services.engine.online_payments') ? 'in:on_site,online' : 'in:on_site'],
             'servizi' => ['array'],
             'codice' => ['nullable', 'string', 'max:50'],
         ];

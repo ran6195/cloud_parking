@@ -5,6 +5,7 @@ namespace App\Engine\Console;
 use App\Engine\Models\Admin;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 
 /**
  * Crea un utente del pannello Motore (/motore), o ne cambia la password se esiste già.
@@ -14,14 +15,16 @@ class CreateAdminCommand extends Command
     protected $signature = 'engine:admin
         {email : Email di accesso}
         {--name= : Nome visualizzato}
-        {--password= : Password (se assente viene chiesta)}';
+        {--password= : Password (se assente viene chiesta)}
+        {--generate-password : Genera una password casuale e la mostra una volta sola (per i comandi di Laravel Cloud, senza prompt)}';
 
     protected $description = 'Crea un utente del pannello Motore o ne aggiorna la password';
 
     public function handle(): int
     {
         $email = mb_strtolower(trim((string) $this->argument('email')));
-        $password = $this->option('password') ?? $this->secret('Password (almeno 12 caratteri)');
+        $generated = $this->option('generate-password') ? Str::password(20, symbols: false) : null;
+        $password = $generated ?? $this->option('password') ?? $this->secret('Password (almeno 12 caratteri)');
 
         $validator = Validator::make(['email' => $email, 'password' => $password], [
             'email' => ['required', 'email'],
@@ -47,6 +50,10 @@ class CreateAdminCommand extends Command
         $admin->save();
 
         $this->components->info($created ? "Utente {$email} creato: accede da /motore." : "Password di {$email} aggiornata.");
+        if ($generated !== null) {
+            $this->components->twoColumnDetail('Password generata', $generated);
+            $this->components->warn('Copiala ora: non verrà più mostrata. Puoi cambiarla rilanciando il comando.');
+        }
 
         return self::SUCCESS;
     }

@@ -13,6 +13,11 @@ Route::get('/robots.txt', [RobotsController::class, 'index'])->name('robots');
 
 Route::post('/contatti', [LeadController::class, 'store'])->name('leads.store');
 
+// Link "annulla" delle email di conferma del motore (ENGINE_CANCELLATION_URL).
+Route::get('/prenotazione/annulla/{token}', fn () => response()->view('pages.cancellation')->header('X-Robots-Tag', 'noindex, nofollow'))
+    ->where('token', '[a-f0-9]{64}')
+    ->name('booking.cancel');
+
 Route::get('/{slug}', [PageController::class, 'show'])
     // api/ è riservato al motore prenotazioni (/api/v1): le pagine CMS non lo intercettano
     ->where('slug', '(?!api/)[a-z0-9\-\/]+')

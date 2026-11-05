@@ -3,6 +3,24 @@
 Registro dei file creati e modificati per il motore prenotazioni (`App\Engine`).
 Piano di riferimento: `docs/piano_motore_api.md`.
 
+## Fase 12 — Preparazione per Laravel Cloud (2026-11-05)
+
+### Creati
+- `app/Engine/Infrastructure/Payments/DisabledPaymentGateway.php`: driver `disabled`, predefinito in produzione; senza PayPal funzionano prenotazioni e cancellazioni in parcheggio.
+- `app/Engine/Console/CheckEngineCommand.php`: `engine:check` verifica database, listini, utenti del pannello, chiave del CMS, pagamenti, email, coda, disco ricevute e link di cancellazione.
+- `app/Livewire/CancellationForm.php`, `resources/views/livewire/cancellation-form.blade.php`, `resources/views/pages/cancellation.blade.php`: pagina `/prenotazione/annulla/{token}` del CMS (link dell'email), non indicizzata.
+- `docs/deploy_cloud.md`: stato rilevato su Cloud e procedura con i comandi della CLI.
+- `tests/Engine/Feature/Ops/ProductionReadinessTest.php`, `tests/Feature/CancellationPageTest.php`.
+
+### Modificati
+- `app/Engine/EngineServiceProvider.php`: `paymentsDriver()` (predefinito `disabled` in produzione, `fake` altrove); `engine:expire-pending` ogni ora (ogni minuto impediva l'ibernazione); comando `engine:check`.
+- `app/Engine/Http/V1/Requests/CreateQuoteRequest.php`: rifiuta `online` con i pagamenti spenti.
+- `app/Engine/Console/CreateAdminCommand.php`: `--generate-password` per i comandi di Cloud senza prompt.
+- `app/Services/Engine/EngineClient.php`: anteprima e conferma della cancellazione.
+- `app/Livewire/BookingForm.php`, vista del form, `config/services.php`: `ENGINE_FORM_ONLINE_PAYMENTS` nasconde il pagamento online.
+- `routes/web.php`: rotta della pagina di cancellazione.
+- `config/engine.php`, `.env.example`, `docs/booking.md`, `tests/Engine/Feature/Payments/PaypalPaymentsTest.php`.
+
 ## Fase 10 — Form di prenotazione del CMS sull'API (2026-11-05)
 
 ### Creati

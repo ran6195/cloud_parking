@@ -132,7 +132,9 @@
                     <label for="bf-pagamento" class="block font-bold">Pagamento</label>
                     <select id="bf-pagamento" wire:model.live="pagamento" class="campo mt-2">
                         <option value="on_site">In parcheggio</option>
-                        <option value="online">Online, subito</option>
+                        @if(config('services.engine.online_payments'))
+                            <option value="online">Online, subito</option>
+                        @endif
                     </select>
                 </div>
             </div>

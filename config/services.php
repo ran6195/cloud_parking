@@ -47,6 +47,8 @@ return [
         // Pulsanti PayPal veri nel form (servono PAYPAL_CLIENT_ID e il motore con PayPal vero);
         // altrimenti il form mostra un pagamento simulato.
         'paypal_buttons' => (bool) env('ENGINE_FORM_PAYPAL_BUTTONS', false),
+        // Mostra "Online, subito" tra i metodi di pagamento (false se il motore ha i pagamenti online spenti).
+        'online_payments' => (bool) env('ENGINE_FORM_ONLINE_PAYMENTS', true),
         'paypal_client_id' => env('PAYPAL_CLIENT_ID'),
     ],
 

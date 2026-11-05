@@ -2,6 +2,7 @@
 
 namespace App\Engine;
 
+use App\Engine\Console\CheckEngineCommand;
 use App\Engine\Console\CreateAdminCommand;
 use App\Engine\Console\CreateApiClientCommand;
 use App\Engine\Console\EngineMigrateCommand;
@@ -23,6 +24,7 @@ use App\Engine\Filament\EnginePanelProvider;
 use App\Engine\Http\V1\Middleware\EngineCors;
 use App\Engine\Http\V1\ProblemRenderer;
 use App\Engine\Infrastructure\Availability\DatabaseAvailabilityData;
+use App\Engine\Infrastructure\Payments\DisabledPaymentGateway;
 use App\Engine\Infrastructure\Payments\FakePaymentGateway;
 use App\Engine\Infrastructure\Payments\PayPalGateway;
 use App\Engine\Infrastructure\Pricing\DatabaseDiscountFinder;
@@ -68,12 +70,13 @@ class EngineServiceProvider extends ServiceProvider
         $this->app->bind(ReceiptGenerator::class, StubReceiptGenerator::class);
 
         $this->app->singleton(PaymentGateway::class, function (Application $app): PaymentGateway {
-            return match (config('engine.payments.driver')) {
+            return match (self::paymentsDriver()) {
                 'paypal' => PayPalGateway::fromConfig(),
+                'disabled' => new DisabledPaymentGateway,
                 'fake' => $app->environment('production')
                     ? throw new LogicException('Il PayPal simulato non si può usare in produzione: imposta ENGINE_PAYMENTS_DRIVER=paypal.')
                     : new FakePaymentGateway,
-                default => throw new LogicException('ENGINE_PAYMENTS_DRIVER non valido: usa paypal oppure fake.'),
+                default => throw new LogicException('ENGINE_PAYMENTS_DRIVER non valido: usa paypal, disabled oppure fake.'),
             };
         });
 
@@ -99,6 +102,20 @@ class EngineServiceProvider extends ServiceProvider
 
             return new AvailabilityChecker($app->make(AvailabilityData::class), $settings->capacityRules(), $settings->catalog());
         });
+    }
+
+    /**
+     * Driver dei pagamenti online: quello configurato, oppure "disabled" in produzione e "fake" altrove.
+     */
+    public static function paymentsDriver(): string
+    {
+        $driver = config('engine.payments.driver');
+
+        if (is_string($driver) && $driver !== '') {
+            return $driver;
+        }
+
+        return app()->environment('production') ? 'disabled' : 'fake';
     }
 
     public function boot(): void
@@ -127,11 +144,14 @@ class EngineServiceProvider extends ServiceProvider
                 ExpirePendingReservationsCommand::class,
                 RefundsCommand::class,
                 CreateAdminCommand::class,
+                CheckEngineCommand::class,
             ]);
         }
 
         $this->callAfterResolving(Schedule::class, function (Schedule $schedule): void {
-            $schedule->command('engine:expire-pending')->everyMinute()->withoutOverlapping();
+            // Ogni ora: il posto si libera comunque al termine di pagamento (vedi ReservationStatus::holdsCapacity),
+            // qui si aggiorna solo lo stato. Più spesso impedirebbe l'ibernazione su Laravel Cloud.
+            $schedule->command('engine:expire-pending')->hourly()->withoutOverlapping();
         });
 
     }
