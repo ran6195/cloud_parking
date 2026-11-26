@@ -4,11 +4,11 @@
 
 ## Da fare sull'ambiente Cloud (in ordine)
 
-- [ ] Comando di deploy con `php artisan engine:migrate --force` (passo 1)
-- [ ] Variabili `ENGINE_PAYMENTS_DRIVER=disabled`, `ENGINE_FORM_ONLINE_PAYMENTS=false`, `ENGINE_API_URL`, `ENGINE_CANCELLATION_URL`, `QUEUE_CONNECTION=sync` (passo 1)
-- [ ] Scheduler acceso sull'istanza `App` (passo 2)
-- [ ] Bucket **privato** per le ricevute, collegato come disco `receipts`, e `ENGINE_RECEIPTS_DISK=receipts` (passo 3)
-- [ ] Push dei commit locali, che fa partire il deploy (passo 4)
+- [x] Comando di deploy con `php artisan engine:migrate --force` (passo 1)
+- [x] Variabili `ENGINE_PAYMENTS_DRIVER=disabled`, `ENGINE_FORM_ONLINE_PAYMENTS=false`, `ENGINE_API_URL`, `ENGINE_CANCELLATION_URL`, `QUEUE_CONNECTION=sync` (passo 1)
+- [x] Scheduler acceso sull'istanza `App` (passo 2)
+- [x] Bucket **privato** per le ricevute, collegato come disco `receipts`, e `ENGINE_RECEIPTS_DISK=receipts` (passo 3)
+- [x] Push dei commit locali, che fa partire il deploy (passo 4)
 - [ ] `engine:client` per il CMS, poi `ENGINE_API_KEY` (passo 5)
 - [ ] `engine:admin … --generate-password` (passo 5)
 - [ ] Import dei listini dal dump legacy verso il database di Cloud (passo 5)
@@ -21,10 +21,11 @@ Stato rilevato il 2026-11-05 con la CLI `cloud` (v0.6, richiede PHP ≥ 8.4: `/o
 |---|---|
 | Applicazione | `cloud_parking` (eu-central-1), **push-to-deploy attivo** sul branch `main` |
 | Ambiente | `production` · `env-a2ac4405-8bc8-4218-a8a2-51e47915bb83` · https://cloud-parking-production-4ohiza.laravel.cloud |
-| Istanza | `App` · `inst-a2ac4405-9119-4b36-baa5-f50247241749` · flex-512mb, ibernazione attiva, **scheduler spento** |
+| Istanza | `App` · `inst-a2ac4405-9119-4b36-baa5-f50247241749` · flex-512mb, ibernazione attiva, scheduler acceso (2026-11-26) |
 | Database | Neon Serverless Postgres `cloud-parking-postgres`, database `production`, connessione diretta (senza pooler) |
 | Bucket | `cloud_parking_production`, R2, **pubblico** (media del CMS) |
-| Deploy command | `php artisan migrate --force` (manca `engine:migrate`) |
+| Bucket ricevute | `cloud_parking_receipts`, R2, **privato**, disco `receipts`, chiave `receipts-app` (2026-11-26) |
+| Deploy command | `php artisan migrate --force` + `php artisan engine:migrate --force` (2026-11-26) |
 
 Il motore usa lo **schema `engine`** dello stesso database e lo imposta con `search_path` all'apertura della connessione. Funziona perché la connessione di Cloud è diretta. Se in futuro si passasse all'endpoint con pooler (`-pooler` nel nome dell'host), il motore andrebbe spostato in un database a parte.
 
@@ -59,7 +60,9 @@ L'unica attività è `engine:expire-pending`, **ogni ora**. Il posto si libera c
 Le ricevute contengono dati personali, quindi **non** vanno nel bucket pubblico.
 
 ```bash
-cloud bucket:create --name=cloud_parking_receipts --visibility=private --jurisdiction=eu --region=eu-central-1
+cloud bucket:create --name=cloud_parking_receipts --visibility=private --jurisdiction=eu --region=eu-central-1 \
+  --key-name=receipts-app --key-permission=read_write \
+  --allowed-origins=https://cloud-parking-production-4ohiza.laravel.cloud
 ```
 
 Dalla dashboard: collega il bucket all'ambiente `production` come disco **`receipts`**. Poi:
